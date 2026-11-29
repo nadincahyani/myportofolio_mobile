@@ -1,9 +1,13 @@
+[![CI](https://github.com/<OWNER>/<REPO>/actions/workflows/main.yaml/badge.svg)](https://github.com/<OWNER>/<REPO>/actions/workflows/main.yaml)
+
+# MyPortofolio Mobile
 Nama : Nadin Putri Cahyani
 NPM : 2506623332
 Kelas : PBP E
 
-### Tugas 7
-## Pertanyaan Reflektif 
+---
+## Tugas 7
+### Pertanyaan Reflektif 
 1. **Jelaskan apa yang dimaksud dengan widget tree pada Flutter dan bagaimana hubungan induk-anak (parent-child) bekerja antar-widget!**
    - Widget tree adalah struktur hirarki hierarkis di mana antarmuka aplikasi Flutter dibangun dari kumpulan widget yang saling bersarang (nested). Hubungan parent-child bekerja dengan cara widget induk (parent) mengatur tata letak, ukuran, atau batasan (constraints) bagi widget anak (child), sementara widget anak merender elemen visual atau fungsionalitas spesifik yang ada di dalamnya.
 
@@ -37,7 +41,7 @@ Kelas : PBP E
 6. **Jelaskan konsep hot reload di Flutter dan apa perbedaannya dengan hot restart! Kapan kita tidak bisa hanya mengandalkan hot reload dan harus melakukan hot restart atau full restart?**
    - Hot reload memasukkan file kode yang telah diubah ke dalam Dart Virtual Machine yang sedang berjalan tanpa mereset status aplikasi (variabel state tetap utuh), sehingga proses pembaruan UI menjadi sangat cepat. Hot restart, di sisi lain, memuat ulang seluruh aplikasi dari awal dan mereset status state ke kondisi nol. Kita tidak bisa mengandalkan hot reload dan harus melakukan hot restart atau full restart ketika terjadi perubahan pada struktur global (seperti inisialisasi variabel di dalam fungsi `main()`, perubahan pada kelas state, penambahan aset baru, atau modifikasi pada konfigurasi native platform).
 
-## AI Disclosure
+### AI Disclosure
 - Tool yang Digunakan: Google Gemini
 - Tautan Log / Sesi percakapan: [Sesi Percakapan Gemini](https://share.gemini.google/4IyTTNW2Asf5)
 - Strategi Prompting:
@@ -56,8 +60,9 @@ Kelas : PBP E
   1. AI memberikan panduan teoritis dan langkah-langkah administratif sistem operasi, namun eksekusi langsung perubahan Environment Variables, restart terminal, dan verifikasi perangkat menggunakan `flutter devices` dilakukan secara mandiri di komputer lokal.
   2. Pengujian perintah `flutter run -d chrome` serta pengecekan visual aplikasi di peramban Google Chrome dijalankan dan diverifikasi secara langsung oleh pengguna.
 
-### Tugas 8
-## Pertanyaan Reflektif
+---
+## Tugas 8
+### Pertanyaan Reflektif
 1. **Jelaskan perbedaan antara Navigator.push(), Navigator.pushReplacement(), dan Navigator.pop(). Metode apa yang digunakan untuk membuka formulir dari kartu aksi? Jelaskan juga bagaimana opsi Home di drawer membawa pengguna kembali ke halaman utama.**
 - Navigator.push() digunakan untuk membuka halaman baru tanpa menghapus halaman sebelumnya dari navigation stack. Jadi, pengguna masih bisa kembali ke halaman sebelumnya menggunakan tombol Back.
 - Navigator.pushReplacement() digunakan untuk mengganti halaman yang sedang dibuka dengan halaman baru. Halaman sebelumnya tidak lagi berada di posisi aktif dalam navigation stack.
@@ -89,7 +94,7 @@ Contohnya, jika pengguna mengisi bagian Role / Position hanya dengan spasi seper
 
 Pemilihan jenis input dan keyboard saja belum cukup untuk memastikan data yang dimasukkan benar. Misalnya, penggunaan keyboard teks hanya memudahkan pengguna dalam mengetik, tetapi tidak bisa memastikan bahwa input tidak kosong atau hanya berisi spasi. Begitu juga dengan pemilihan tanggal, yang belum tentu mencegah pengguna memilih tanggal selesai sebelum tanggal mulai. Oleh karena itu, tetap diperlukan validasi untuk memastikan data yang disimpan sudah memenuhi ketentuan.
 
-## AI Disclosure
+### AI Disclosure
 - Tool yang Digunakan: ChatGPT
 - Tautan Log / Sesi percakapan: [Sesi Percakapan](https://chatgpt.com/share/6b0438a5-6194-83ec-a075-d88125e1b920)
 - Strategi Prompting:
@@ -100,3 +105,43 @@ Membantu memahami konsep navigasi dan struktur layout Flutter, memberikan arahan
 
 - Keterbatasan AI & Perbaikan Mandiri:
 AI terkadang memberikan contoh implementasi yang belum sepenuhnya sesuai dengan struktur proyek yang sudah ada, sehingga kode yang diberikan tidak selalu bisa langsung digunakan. Selain itu, saran perbaikan error masih perlu disesuaikan dengan kondisi proyek. Oleh karena itu, dilakukan pemeriksaan dan penyesuaian kode secara mandiri, terutama pada bagian navigasi, validasi tanggal, dan struktur widget. Error yang muncul saat aplikasi dijalankan juga ditelusuri kembali dengan memeriksa konfigurasi MaterialApp dan localization. Pengujian dilakukan secara langsung untuk memastikan fitur dapat berjalan sesuai kebutuhan tugas.
+
+---
+## Tugas 9
+### Backend & Deployment
+* **Django Backend Repository:** `https://github.com/nadincahyani/myportofolio`
+* **Deployed API Base URL:** `https://nadin-putri-myportofolio.pws.cs.ui.ac.id/`
+* **Endpoint Utama:**
+  * `GET /api/v1/projects/`, `POST /api/v1/projects/`, `PUT /api/v1/projects/<id>/`, `DELETE /api/v1/projects/<id>/`
+  * `GET /api/v1/experience/`, `POST /api/v1/experience/`, `PUT /api/v1/experience/<id>/`, `DELETE /api/v1/experience/<id>/`
+  * `GET /api/v1/education/`
+  * `POST /api/v1/auth/token/`, `POST /api/v1/auth/logout/`
+
+### Setup
+Konfigurasi base URL API menggunakan `API_BASE_URL` melalui `--dart-define=API_BASE_URL=<URL_API_DEPLOYED>` dan pastikan berkas hasil kode generasi `*.g.dart` sudah di-generate secara lokal sebelum menjalankan aplikasi.
+
+### Pertanyaan Reflektif
+1. **Mengapa kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) alih-alih mengirim objek Map<String, dynamic> mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.**
+Kalau merakit Map<String, dynamic> mentah langsung di widget, risiko salah ketik nama key (misalnya tech_stack atau project_image_url) atau lupa menyesuaikan format snake_case DRF bakal lebih besar, apalagi kalau dipakai di banyak tempat. Dengan @JsonSerializable(fieldRename: FieldRename.snake), konversi nama field dari camelCase di Dart ke snake_case di JSON otomatis ditangani oleh json_serializable. Sementara @JsonKey(includeToJson: false) dipakai supaya field yang diatur server seperti id tidak ikut terbawa saat toJson() dipanggil untuk request POST atau PUT.
+
+Contoh bug yang bisa dicegah di model Project (dan model lain): kalau merakit Map manual saat membuat atau mengupdate project, id yang masih null bisa ikut terkirim atau nama field seperti project_image_url bisa typo sehingga bikin validasi di backend DRF gagal. Dengan anotasi tersebut, id otomatis diabaikan saat serialisasi keluar dan nama field selalu sinkron dengan serializer DRF.
+
+2. **Mengapa Future yang diteruskan ke FutureBuilder harus diinisialisasi di dalam initState() alih-alih langsung di dalam build(), dan mengapa ApiClient sebaiknya melempar ApiException daripada mengembalikan null pada respons HTTP non-2xx?**
+Metode build() di Flutter bisa terpanggil berulang kali saat UI di-rebuild (misalnya karena setState atau perubahan layout). Kalau Future dibuat langsung di dalam build(), setiap kali build() jalan maka request API juga ikut kepanggil ulang dan bikin tampilan list balik lagi ke loading atau ngirim request berlebih. Makanya Future diinisialisasi di initState() (dan cuma diganti lagi pas refresh atau balik dari halaman detail/form yang mengubah data).
+
+Sementara itu, ApiClient lebih baik melempar ApiException daripada mengembalikan null karena kalau cuma null, kita kehilangan info penting seperti status code (400, 401, 404, 500, dll.) dan pesan error dari server. Dengan ApiException, lapisan UI dan autentikasi bisa membedakan jenis error—misalnya kalau statusnya 401, aplikasi bisa langsung logout(), nampilin SnackBar, dan minta login ulang.
+
+3. **Bandingkan SessionAuthentication milik Django (dari Tutorial 04/07) dengan TokenAuthentication milik DRF (dari Tutorial 10). Mengapa myportfolio_mobile menggunakan TokenAuthentication sementara SessionAuthentication tetap diaktifkan pada backend Django?**
+SessionAuthentication mengandalkan session di sisi server dan cookie + mekanisme CSRF yang biasa dipakai di browser/web, sedangkan TokenAuthentication memakai token/key yang dikirim secara eksplisit lewat header Authorization: Token <key> di tiap request tanpa bergantung pada cookie browser.
+
+Di myportfolio_mobile, TokenAuthentication dipakai karena aplikasi mobile lebih cocok kirim kredensial token per request lewat HTTP client (http), bukan mengandalkan cookie sesi browser. Di sisi lain, SessionAuthentication tetap diaktifkan di backend Django supaya akses berbasis web/admin/Browsable API Django tetap bisa berjalan normal pakai sesi.
+
+4. **Jelaskan peran job build (very_good_workflows) dan build_apk dalam pipeline .github/workflows/main.yaml milikmu (termasuk pemeriksaan apa saja yang dijalankan very_good_workflows di balik layar). Mengapa berkas *.g.dart dimasukkan ke .gitignore meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?**
+Job build memakai very_good_workflows (flutter_package.yml@v2) sebagai gerbang pengecekan kualitas kode sebelum bikin APK. Di balik layar, workflow ini menjalankan setup (dart run build_runner build --delete-conflicting-outputs), pengecekan analisis/linting dan format kode ala Very Good (flutter analyze / aturan lint), serta menjalankan test (flutter test dengan mengecualikan **/*.g.dart dan min_coverage: 0). Setelah job build lolos, job build_apk jalan (needs: build) untuk checkout repo, setup Flutter, ambil dependensi, jalanin build_runner, nge-build flutter build apk --release dengan --dart-define=API_BASE_URL=..., lalu mengunggah hasilnya sebagai artefak app-release-apk.
+
+Berkas *.g.dart tetap masuk .gitignore karena isinya kode hasil generate otomatis dari model @JsonSerializable—kalau di-commit ke Git, sering bikin diff panjang atau konflik saat kode model berubah. Baik di lokal maupun di GitHub Actions, file *.g.dart memang dirancang untuk di-generate otomatis lewat build_runner sebelum dianalisis atau di-build.
+
+### AI Disclosure
+
+
+
