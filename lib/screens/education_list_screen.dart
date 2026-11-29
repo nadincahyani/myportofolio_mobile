@@ -1,41 +1,72 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:myportofolio_mobile/models/education.dart';
-import 'package:myportofolio_mobile/screens/education_detail_screen.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/screens/experience_detail_screen.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
 
-class EducationListScreen extends StatefulWidget {
-  const EducationListScreen({super.key});
+class ExperienceListScreen extends StatefulWidget {
+  const ExperienceListScreen({super.key});
 
   @override
-  State<EducationListScreen> createState() => _EducationListScreenState();
+  State<ExperienceListScreen> createState() => _ExperienceListScreenState();
 }
 
-class _EducationListScreenState extends State<EducationListScreen> {
-  late Future<List<Education>> _educationsFuture;
+class _ExperienceListScreenState extends State<ExperienceListScreen> {
+  late Future<List<Experience>> _experiencesFuture;
 
   @override
   void initState() {
     super.initState();
-    _educationsFuture = context.read<ApiClient>().fetchEducations();
+    _experiencesFuture = context.read<ApiClient>().fetchExperiences();
   }
 
-  Future<void> _refreshEducations() async {
-    final nextFuture = context.read<ApiClient>().fetchEducations();
+  Future<void> _refreshExperiences() async {
+    final nextFuture = context.read<ApiClient>().fetchExperiences();
     setState(() {
-      _educationsFuture = nextFuture;
+      _experiencesFuture = nextFuture;
     });
     await nextFuture;
+  }
+
+  Future<void> _openAddExperienceForm() async {
+    final allowed = await ensureLoggedIn(context);
+    if (!allowed || !mounted) return;
+
+    final created = await Navigator.push<Experience>(
+      context,
+      MaterialPageRoute(builder: (context) => const ExperienceFormPage()),
+    );
+    if (created != null && mounted) {
+      await _refreshExperiences();
+    }
+  }
+
+  Future<void> _openDetail(Experience exp) async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ExperienceDetailScreen(experience: exp),
+      ),
+    );
+    if (changed == true && mounted) {
+      await _refreshExperiences();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Education')),
+      appBar: AppBar(title: const Text('Experience')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openAddExperienceForm,
+        child: const Icon(Icons.add),
+      ),
       body: RefreshIndicator(
-        onRefresh: _refreshEducations,
-        child: FutureBuilder<List<Education>>(
-          future: _educationsFuture,
+        onRefresh: _refreshExperiences,
+        child: FutureBuilder<List<Experience>>(
+          future: _experiencesFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
@@ -51,12 +82,12 @@ class _EducationListScreenState extends State<EducationListScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Failed to load education: ${snapshot.error}',
+                          'Failed to load experience: ${snapshot.error}',
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 12),
                         ElevatedButton(
-                          onPressed: _refreshEducations,
+                          onPressed: _refreshExperiences,
                           child: const Text('Retry'),
                         ),
                       ],
@@ -66,14 +97,14 @@ class _EducationListScreenState extends State<EducationListScreen> {
               );
             }
 
-            final items = snapshot.data ?? const <Education>[];
+            final items = snapshot.data ?? const <Experience>[];
             if (items.isEmpty) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: const [
                   Padding(
                     padding: EdgeInsets.all(24),
-                    child: Center(child: Text('No education entries found.')),
+                    child: Center(child: Text('No experience entries found.')),
                   ),
                 ],
               );
@@ -85,21 +116,15 @@ class _EducationListScreenState extends State<EducationListScreen> {
               itemCount: items.length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
-                final edu = items[index];
+                final exp = items[index];
                 return Card(
                   child: ListTile(
-                    title: Text(edu.institution),
-                    subtitle: Text('${edu.degree} (${edu.startYear})'),
+                    title: Text(exp.role),
+                    subtitle: Text(
+                      '${exp.organization} • ${exp.dateDisplay ?? exp.category}',
+                    ),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              EducationDetailScreen(education: edu),
-                        ),
-                      );
-                    },
+                    onTap: () => _openDetail(exp),
                   ),
                 );
               },
