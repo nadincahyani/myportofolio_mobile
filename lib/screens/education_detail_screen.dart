@@ -18,27 +18,20 @@ class EducationDetailScreen extends StatelessWidget {
       appBar: AppBar(title: Text(education.institution)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  education.institution,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                Text('Degree: ${education.degree}'),
-                const SizedBox(height: 6),
-                Text('Period: ${education.startYear} - $endLabel'),
-                const SizedBox(height: 6),
-                Text(
-                  'Status: ${education.isOngoing ? 'Ongoing' : 'Completed'}',
-                ),
-              ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              education.institution,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-          ),
+            const SizedBox(height: 8),
+            Text('Degree: ${education.degree}'),
+            const SizedBox(height: 6),
+            Text('Period: ${education.startYear} - $endLabel'),
+            const SizedBox(height: 6),
+            Text('Status: ${education.isOngoing ? 'Ongoing' : 'Completed'}'),
+          ],
         ),
       ),
     );

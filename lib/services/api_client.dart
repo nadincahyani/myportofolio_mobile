@@ -57,6 +57,38 @@ class ApiClient {
     return Project.fromJson(decoded);
   }
 
+  Future<Project> updateProject(
+    Project project, {
+    required String token,
+  }) async {
+    final id = project.id;
+    if (id == null || id.isEmpty) {
+      throw const ApiException(400, 'Project ID is required for update.');
+    }
+
+    final response = await _client.put(
+      _uri('/api/v1/projects/$id/'),
+      headers: {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Accept': 'application/json',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(project.toJson()),
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return Project.fromJson(decoded);
+  }
+
+  Future<void> deleteProject(String id, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/projects/$id/'),
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
+    );
+    _ensureSuccess(response);
+  }
+
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
       _uri('/api/v1/auth/token/'),
@@ -150,5 +182,40 @@ class ApiClient {
       return Experience.fromJson(decoded);
     }
     return experience;
+  }
+
+  Future<Experience> updateExperience(
+    Experience experience, {
+    required String token,
+  }) async {
+    final id = experience.id;
+    if (id == null || id.isEmpty) {
+      throw const ApiException(400, 'Experience ID is required for update.');
+    }
+
+    final response = await _client.put(
+      _uri('/api/v1/experience/$id/'),
+      headers: {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Accept': 'application/json',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(experience.toJson()),
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map<String, dynamic>) {
+      return Experience.fromJson(decoded);
+    }
+    return experience;
+  }
+
+  Future<void> deleteExperience(String id, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/experience/$id/'),
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
+    );
+    _ensureSuccess(response);
   }
 }
