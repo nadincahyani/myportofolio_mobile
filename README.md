@@ -125,29 +125,29 @@ AI terkadang memberikan contoh implementasi yang belum sepenuhnya sesuai dengan 
    flutter run --dart-define=API_BASE_URL=[https://nadin-putri-myportofolio.pws.cs.ui.ac.id](https://nadin-putri-myportofolio.pws.cs.ui.ac.id)
 
 ### Pertanyaan Reflektif
-1. **Mengapa kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) alih-alih mengirim objek Map<String, dynamic> mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.**
+1. **Mengapa kita menggunakan `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)` alih-alih mengirim objek `Map<String, dynamic>` mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.**
 Kalau merakit Map<String, dynamic> mentah langsung di widget, risiko salah ketik nama key (misalnya tech_stack atau project_image_url) atau lupa menyesuaikan format snake_case DRF bakal lebih besar, apalagi kalau dipakai di banyak tempat. Dengan @JsonSerializable(fieldRename: FieldRename.snake), konversi nama field dari camelCase di Dart ke snake_case di JSON otomatis ditangani oleh json_serializable. Sementara @JsonKey(includeToJson: false) dipakai supaya field yang diatur server seperti id tidak ikut terbawa saat toJson() dipanggil untuk request POST atau PUT.
 
 Contoh bug yang bisa dicegah di model Project (dan model lain): kalau merakit Map manual saat membuat atau mengupdate project, id yang masih null bisa ikut terkirim atau nama field seperti project_image_url bisa typo sehingga bikin validasi di backend DRF gagal. Dengan anotasi tersebut, id otomatis diabaikan saat serialisasi keluar dan nama field selalu sinkron dengan serializer DRF.
 
-2. **Mengapa Future yang diteruskan ke FutureBuilder harus diinisialisasi di dalam initState() alih-alih langsung di dalam build(), dan mengapa ApiClient sebaiknya melempar ApiException daripada mengembalikan null pada respons HTTP non-2xx?**
+2. **Mengapa `Future` yang diteruskan ke `FutureBuilder` harus diinisialisasi di dalam `initState()` alih-alih langsung di dalam `build()`, dan mengapa `ApiClient` sebaiknya melempar `ApiException` daripada mengembalikan `null` pada respons HTTP non-2xx?**
 Metode build() di Flutter bisa terpanggil berulang kali saat UI di-rebuild (misalnya karena setState atau perubahan layout). Kalau Future dibuat langsung di dalam build(), setiap kali build() jalan maka request API juga ikut kepanggil ulang dan bikin tampilan list balik lagi ke loading atau ngirim request berlebih. Makanya Future diinisialisasi di initState() (dan cuma diganti lagi pas refresh atau balik dari halaman detail/form yang mengubah data).
 
 Sementara itu, ApiClient lebih baik melempar ApiException daripada mengembalikan null karena kalau cuma null, kita kehilangan info penting seperti status code (400, 401, 404, 500, dll.) dan pesan error dari server. Dengan ApiException, lapisan UI dan autentikasi bisa membedakan jenis error—misalnya kalau statusnya 401, aplikasi bisa langsung logout(), nampilin SnackBar, dan minta login ulang.
 
-3. **Bandingkan SessionAuthentication milik Django (dari Tutorial 04/07) dengan TokenAuthentication milik DRF (dari Tutorial 10). Mengapa myportfolio_mobile menggunakan TokenAuthentication sementara SessionAuthentication tetap diaktifkan pada backend Django?**
+3. **Bandingkan `SessionAuthentication` milik Django (dari Tutorial 04/07) dengan `TokenAuthentication` milik DRF (dari Tutorial 10). Mengapa `myportfolio_mobile` menggunakan `TokenAuthentication` sementara `SessionAuthentication` tetap diaktifkan pada backend Django?**
 SessionAuthentication mengandalkan session di sisi server dan cookie + mekanisme CSRF yang biasa dipakai di browser/web, sedangkan TokenAuthentication memakai token/key yang dikirim secara eksplisit lewat header Authorization: Token <key> di tiap request tanpa bergantung pada cookie browser.
 
 Di myportfolio_mobile, TokenAuthentication dipakai karena aplikasi mobile lebih cocok kirim kredensial token per request lewat HTTP client (http), bukan mengandalkan cookie sesi browser. Di sisi lain, SessionAuthentication tetap diaktifkan di backend Django supaya akses berbasis web/admin/Browsable API Django tetap bisa berjalan normal pakai sesi.
 
-4. **Jelaskan peran job build (very_good_workflows) dan build_apk dalam pipeline .github/workflows/main.yaml milikmu (termasuk pemeriksaan apa saja yang dijalankan very_good_workflows di balik layar). Mengapa berkas *.g.dart dimasukkan ke .gitignore meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?**
+4. **Jelaskan peran job `build` (`very_good_workflows`) dan `build_apk` dalam pipeline `.github/workflows/main.yaml` milikmu (termasuk pemeriksaan apa saja yang dijalankan `very_good_workflows` di balik layar). Mengapa berkas `*.g.dart` dimasukkan ke `.gitignore` meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?**
 Job build memakai very_good_workflows (flutter_package.yml@v2) sebagai gerbang pengecekan kualitas kode sebelum bikin APK. Di balik layar, workflow ini menjalankan setup (dart run build_runner build --delete-conflicting-outputs), pengecekan analisis/linting dan format kode ala Very Good (flutter analyze / aturan lint), serta menjalankan test (flutter test dengan mengecualikan **/*.g.dart dan min_coverage: 0). Setelah job build lolos, job build_apk jalan (needs: build) untuk checkout repo, setup Flutter, ambil dependensi, jalanin build_runner, nge-build flutter build apk --release dengan --dart-define=API_BASE_URL=..., lalu mengunggah hasilnya sebagai artefak app-release-apk.
 
 Berkas *.g.dart tetap masuk .gitignore karena isinya kode hasil generate otomatis dari model @JsonSerializable—kalau di-commit ke Git, sering bikin diff panjang atau konflik saat kode model berubah. Baik di lokal maupun di GitHub Actions, file *.g.dart memang dirancang untuk di-generate otomatis lewat build_runner sebelum dianalisis atau di-build.
 
 ### AI Disclosure
 - Tool yang Digunakan: Google Gemini
-- Tautan Log / Sesi percakapan: [Sesi Percakapan Gemini] (https://share.gemini.google/pgdmKMpfEiey)
+- Tautan Log / Sesi percakapan: [Sesi Percakapan Gemini](https://share.gemini.google/pgdmKMpfEiey)
 - Strategi Prompting:
   1. Menanyakan penyebab `dateDisplay` tidak tampil pada kartu detail Experience (`Period: Ongoing`) dan hilang saat data diperbarui, serta mencari letak berkas terkait di proyek.
   2. Mendiskusikan fungsi `item_card.dart` pada halaman utama, alasan `SnackBar` tidak muncul saat menekan tombol `Add Experience`, serta perbedaannya dengan `project_card.dart`.
