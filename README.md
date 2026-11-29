@@ -110,7 +110,7 @@ AI terkadang memberikan contoh implementasi yang belum sepenuhnya sesuai dengan 
 ## Tugas 9
 ### Backend & Deployment
 * **Django Backend Repository:** `https://github.com/nadincahyani/myportofolio`
-* **Deployed API Base URL:** `https://nadin-putri-myportofolio.pws.cs.ui.ac.id/`
+* **Deployed API Base URL:** `https://nadin-putri-myportofolio.pws.cs.ui.ac.id`
 * **Endpoint Utama:**
   * `GET /api/v1/projects/`, `POST /api/v1/projects/`, `PUT /api/v1/projects/<id>/`, `DELETE /api/v1/projects/<id>/`
   * `GET /api/v1/experience/`, `POST /api/v1/experience/`, `PUT /api/v1/experience/<id>/`, `DELETE /api/v1/experience/<id>/`
@@ -118,7 +118,11 @@ AI terkadang memberikan contoh implementasi yang belum sepenuhnya sesuai dengan 
   * `POST /api/v1/auth/token/`, `POST /api/v1/auth/logout/`
 
 ### Setup
-Konfigurasi base URL API menggunakan `API_BASE_URL` melalui `--dart-define=API_BASE_URL=<URL_API_DEPLOYED>` dan pastikan berkas hasil kode generasi `*.g.dart` sudah di-generate secara lokal sebelum menjalankan aplikasi.
+1. Ambil dependensi dengan `flutter pub get`.
+2. Generate berkas `*.g.dart` secara lokal menggunakan `dart run build_runner build --delete-conflicting-outputs`.
+3. Jalankan aplikasi dengan mengonfigurasi base URL API lewat `API_BASE_URL`, misalnya:
+   ```bash
+   flutter run --dart-define=API_BASE_URL=[https://nadin-putri-myportofolio.pws.cs.ui.ac.id](https://nadin-putri-myportofolio.pws.cs.ui.ac.id)
 
 ### Pertanyaan Reflektif
 1. **Mengapa kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) alih-alih mengirim objek Map<String, dynamic> mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.**
@@ -142,6 +146,18 @@ Job build memakai very_good_workflows (flutter_package.yml@v2) sebagai gerbang p
 Berkas *.g.dart tetap masuk .gitignore karena isinya kode hasil generate otomatis dari model @JsonSerializable—kalau di-commit ke Git, sering bikin diff panjang atau konflik saat kode model berubah. Baik di lokal maupun di GitHub Actions, file *.g.dart memang dirancang untuk di-generate otomatis lewat build_runner sebelum dianalisis atau di-build.
 
 ### AI Disclosure
+- Tool yang Digunakan: Google Gemini
+- Tautan Log / Sesi percakapan: [Sesi Percakapan Gemini] (https://share.gemini.google/pgdmKMpfEiey)
+- Strategi Prompting:
+  1. Menanyakan penyebab `dateDisplay` tidak tampil pada kartu detail Experience (`Period: Ongoing`) dan hilang saat data diperbarui, serta mencari letak berkas terkait di proyek.
+  2. Mendiskusikan fungsi `item_card.dart` pada halaman utama, alasan `SnackBar` tidak muncul saat menekan tombol `Add Experience`, serta perbedaannya dengan `project_card.dart`.
+  3. Menanyakan penyebab *warning* `_clearControllers` yang tidak terpakai di `lib/screens/project_form.dart` serta cara menambahkan pesan konfirmasi (`SnackBar`/alert) saat proses *update* data berhasil.
 
+- Bagian yang Dibantu AI:
+  1. Identifikasi kemungkinan penyebab `dateDisplay` tidak tampil atau hilang saat edit (logika tampilan `Period` saat `isOngoing` aktif, pengisian nilai awal *controller* di `initState()`, atau pemetaan *field* JSON `date_display`) serta panduan lokasi berkas di `lib/screens/`, `lib/models/`, dan `lib/widgets/`.
+  2. Penjelasan bahwa `menu.dart` mengimpor `project_card.dart` (bukan `item_card.dart`) serta adanya `return;` sebelum pemanggilan `SnackBar` pada `item_card.dart`, berikut saran penyatuan kartu aksi dan pengecekan `mounted`.
+  3. Penjelasan *warning* `unused_element` pada `_clearControllers` di `project_form.dart` dan pola menampilkan `SnackBar` konfirmasi *update* setelah `await` dan pengecekan `mounted`.
 
-
+- Keterbatasan AI & Perbaikan Mandiri:
+  1. AI tidak dapat mengakses langsung berkas di penyimpanan lokal tanpa kode atau tangkapan layar yang diberikan, sehingga penelusuran berkas dan penyesuaian alur *alert*/konfirmasi *update* dilakukan langsung di proyek pengguna.
+  2. Penyesuaian akhir pada tampilan `dateDisplay`, pembersihan kode, dan pengujian alur aplikasi dilakukan secara mandiri oleh pengguna.
